@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "401304659067",
+    "project_id": "catalogo-movil-98ed7",
+    "storage_bucket": "catalogo-movil-98ed7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:401304659067:android:084ca6093dc48fbeec6ede",
+        "android_client_info": {
+          "package_name": "com.example.catalogo_peliculas"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCqXZ-eyXA8WD2WjUdyYyui2f-n4acp6Lk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
