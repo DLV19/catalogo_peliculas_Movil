@@ -2,111 +2,113 @@ import 'package:flutter/material.dart';
 
 class PantallaDetalle extends StatelessWidget {
   final Map<String, dynamic> pelicula;
-
   const PantallaDetalle({super.key, required this.pelicula});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(pelicula['titulo'] ?? 'Detalle')),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Imagen de la película
-            SizedBox(
-              width: double.infinity,
-              height: 250,
-              child: pelicula['imagenUrl'] != ''
-                  ? Image.network(pelicula['imagenUrl'], fit: BoxFit.cover)
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            expandedHeight: 300,
+            pinned: true,
+            backgroundColor: Colors.black,
+            flexibleSpace: FlexibleSpaceBar(
+              title: Text(
+                pelicula['titulo'] ?? '',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  shadows: [Shadow(color: Colors.black, blurRadius: 8)],
+                ),
+              ),
+              background: pelicula['imagenUrl'] != ''
+                  ? ShaderMask(
+                      shaderCallback: (rect) =>
+                          const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.transparent, Colors.black],
+                          ).createShader(
+                            Rect.fromLTRB(0, 0, rect.width, rect.height),
+                          ),
+                      blendMode: BlendMode.darken,
+                      child: Image.network(
+                        pelicula['imagenUrl'],
+                        fit: BoxFit.cover,
+                      ),
+                    )
                   : Container(
-                      color: const Color(0xFF334155),
-                      child: const Center(
-                        child: Icon(
-                          Icons.movie,
-                          color: Colors.white30,
-                          size: 80,
-                        ),
+                      color: const Color(0xFF1F1F1F),
+                      child: const Icon(
+                        Icons.movie,
+                        color: Color(0xFF333333),
+                        size: 80,
                       ),
                     ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(20.0),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Título
-                  Text(
-                    pelicula['titulo'] ?? '',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  // Año y Director
-                  Row(
+                  // Chips de info
+                  Wrap(
+                    spacing: 8,
                     children: [
-                      const Icon(
-                        Icons.calendar_today,
-                        color: Colors.white54,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '${pelicula['anio'] ?? ''}',
-                        style: const TextStyle(color: Colors.white70),
-                      ),
-                      const SizedBox(width: 20),
-                      const Icon(Icons.person, color: Colors.white54, size: 16),
-                      const SizedBox(width: 6),
-                      Text(
-                        pelicula['director'] ?? '',
-                        style: const TextStyle(color: Colors.white70),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  // Género
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.local_movies,
-                        color: Colors.white54,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        pelicula['genero'] ?? '',
-                        style: const TextStyle(color: Colors.white70),
-                      ),
+                      if (pelicula['anio'] != null && pelicula['anio'] != 0)
+                        _chip('${pelicula['anio']}'),
+                      if (pelicula['genero'] != null &&
+                          pelicula['genero'] != '')
+                        _chip(pelicula['genero']),
+                      if (pelicula['director'] != null &&
+                          pelicula['director'] != '')
+                        _chip(pelicula['director']),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  // Sinopsis
-                  const Text(
-                    'Sinopsis',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                  if (pelicula['sinopsis'] != null &&
+                      pelicula['sinopsis'] != '') ...[
+                    const Text(
+                      'Sinopsis',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    pelicula['sinopsis'] ?? '',
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14,
-                      height: 1.5,
+                    const SizedBox(height: 8),
+                    Text(
+                      pelicula['sinopsis'],
+                      style: const TextStyle(
+                        color: Color(0xFFB3B3B3),
+                        fontSize: 14,
+                        height: 1.6,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chip(String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1F1F1F),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: const Color(0xFF333333)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(color: Color(0xFFB3B3B3), fontSize: 12),
       ),
     );
   }
