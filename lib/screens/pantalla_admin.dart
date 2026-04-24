@@ -65,19 +65,69 @@ class _PantallaAdminState extends State<PantallaAdmin>
 
   Future<void> _agregarPelicula(Map pelicula) async {
     try {
+      final peliculaId = pelicula['id'];
       final imagenUrl = pelicula['poster_path'] != null
           ? 'https://image.tmdb.org/t/p/w500${pelicula['poster_path']}'
           : '';
+
+      // Llamada 1: obtener director desde créditos
+      String director = '';
+      try {
+        final creditsUrl = Uri.parse(
+          'https://api.themoviedb.org/3/movie/$peliculaId/credits'
+          '?api_key=${ApiKeys.tmdb}&language=es-MX',
+        );
+        final creditsResponse = await http.get(creditsUrl);
+        final creditsData = json.decode(creditsResponse.body);
+        final crew = creditsData['crew'] as List? ?? [];
+        final directorData = crew.firstWhere(
+          (p) => p['job'] == 'Director',
+          orElse: () => null,
+        );
+        if (directorData != null) {
+          director = directorData['name'] ?? '';
+        }
+      } catch (_) {}
+
+      // Llamada 2: obtener géneros en español
+      String genero = '';
+      try {
+        final genreListUrl = Uri.parse(
+          'https://api.themoviedb.org/3/genre/movie/list'
+          '?api_key=${ApiKeys.tmdb}&language=es-MX',
+        );
+        final genreListResponse = await http.get(genreListUrl);
+        final genreListData = json.decode(genreListResponse.body);
+        final genreList = genreListData['genres'] as List? ?? [];
+
+        final genreIds = pelicula['genre_ids'] as List? ?? [];
+        final genreNames = genreIds
+            .map((id) {
+              final match = genreList.firstWhere(
+                (g) => g['id'] == id,
+                orElse: () => null,
+              );
+              return match != null ? match['name'] as String : '';
+            })
+            .where((name) => name.isNotEmpty)
+            .take(2)
+            .toList();
+
+        genero = genreNames.join(', ');
+      } catch (_) {}
+
+      // Guardar en Firestore
       await FirebaseFirestore.instance.collection('Peliculas').add({
         'titulo': pelicula['title'] ?? '',
         'anio': pelicula['release_date'] != null
             ? int.parse(pelicula['release_date'].substring(0, 4))
             : 0,
-        'director': '',
-        'genero': '',
+        'director': director,
+        'genero': genero,
         'sinopsis': pelicula['overview'] ?? '',
         'imagenUrl': imagenUrl,
       });
+
       setState(() {
         _mensaje = '"${pelicula['title']}" agregada al catálogo';
         _exito = true;
@@ -150,8 +200,6 @@ class _PantallaAdminState extends State<PantallaAdmin>
   Widget _buildTabAgregar() {
     return Column(
       children: [
-        // Barra de búsqueda
-        // Barra de búsqueda
         Center(
           child: Container(
             constraints: const BoxConstraints(maxWidth: 600),
@@ -203,7 +251,6 @@ class _PantallaAdminState extends State<PantallaAdmin>
             ),
           ),
         ),
-        // Mensaje
         if (_mensaje.isNotEmpty)
           Container(
             width: double.infinity,
@@ -217,7 +264,6 @@ class _PantallaAdminState extends State<PantallaAdmin>
               ),
             ),
           ),
-        // Resultados
         Expanded(child: _buildResultados()),
       ],
     );
