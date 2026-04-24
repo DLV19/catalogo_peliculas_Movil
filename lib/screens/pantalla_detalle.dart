@@ -7,56 +7,60 @@ class PantallaDetalle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            expandedHeight: 300,
-            pinned: true,
-            backgroundColor: Colors.black,
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text(
-                pelicula['titulo'] ?? '',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  shadows: [Shadow(color: Colors.black, blurRadius: 8)],
-                ),
+      backgroundColor: const Color(0xFF141414),
+      body: Row(
+        children: [
+          // Panel izquierdo: imagen
+          // Panel izquierdo: imagen en caja
+          Padding(
+            padding: const EdgeInsets.all(32),
+            child: SizedBox(
+              width: 240,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: pelicula['imagenUrl'] != ''
+                    ? Image.network(pelicula['imagenUrl'], fit: BoxFit.contain)
+                    : Container(
+                        height: 360,
+                        color: const Color(0xFF1F1F1F),
+                        child: const Icon(
+                          Icons.movie,
+                          color: Color(0xFF333333),
+                          size: 80,
+                        ),
+                      ),
               ),
-              background: pelicula['imagenUrl'] != ''
-                  ? ShaderMask(
-                      shaderCallback: (rect) =>
-                          const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Colors.transparent, Colors.black],
-                          ).createShader(
-                            Rect.fromLTRB(0, 0, rect.width, rect.height),
-                          ),
-                      blendMode: BlendMode.darken,
-                      child: Image.network(
-                        pelicula['imagenUrl'],
-                        fit: BoxFit.cover,
-                      ),
-                    )
-                  : Container(
-                      color: const Color(0xFF1F1F1F),
-                      child: const Icon(
-                        Icons.movie,
-                        color: Color(0xFF333333),
-                        size: 80,
-                      ),
-                    ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
+          // Panel derecho: info
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(40),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Botón volver
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    padding: EdgeInsets.zero,
+                  ),
+                  const SizedBox(height: 24),
+                  // Título
+                  Text(
+                    pelicula['titulo'] ?? '',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   // Chips de info
                   Wrap(
                     spacing: 8,
+                    runSpacing: 8,
                     children: [
                       if (pelicula['anio'] != null && pelicula['anio'] != 0)
                         _chip('${pelicula['anio']}'),
@@ -65,27 +69,32 @@ class PantallaDetalle extends StatelessWidget {
                         _chip(pelicula['genero']),
                       if (pelicula['director'] != null &&
                           pelicula['director'] != '')
-                        _chip(pelicula['director']),
+                        _chip('🎬 ${pelicula['director']}'),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 32),
+                  // Divider
+                  Container(height: 1, color: const Color(0xFF2A2A2A)),
+                  const SizedBox(height: 24),
+                  // Sinopsis
                   if (pelicula['sinopsis'] != null &&
                       pelicula['sinopsis'] != '') ...[
                     const Text(
-                      'Sinopsis',
+                      'SINOPSIS',
                       style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
+                        color: Color(0xFFE50914),
+                        fontSize: 11,
                         fontWeight: FontWeight.bold,
+                        letterSpacing: 2,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     Text(
                       pelicula['sinopsis'],
                       style: const TextStyle(
                         color: Color(0xFFB3B3B3),
-                        fontSize: 14,
-                        height: 1.6,
+                        fontSize: 15,
+                        height: 1.8,
                       ),
                     ),
                   ],
@@ -100,15 +109,18 @@ class PantallaDetalle extends StatelessWidget {
 
   Widget _chip(String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF1F1F1F),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0xFF333333)),
+        color: const Color(0xFF2A2A2A),
+        borderRadius: BorderRadius.circular(2),
       ),
       child: Text(
         label,
-        style: const TextStyle(color: Color(0xFFB3B3B3), fontSize: 12),
+        style: const TextStyle(
+          color: Color(0xFFB3B3B3),
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }
